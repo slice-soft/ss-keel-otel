@@ -6,6 +6,9 @@
     "capabilities": [
         "observability"
     ],
+    "panel": {
+        "register": "otelProvider"
+    },
     "steps": [
         {
             "type": "go_get",
@@ -133,11 +136,11 @@
             "type": "main_code",
             "anchor": "before_modules",
             "guard": "setupOtel(",
-            "code": "_ = setupOtel(app, appLogger)"
+            "code": "otelProvider := setupOtel(app, appLogger)\n_ = otelProvider"
         },
         {
             "type": "note",
-            "message": "OpenTelemetry is ready. Set OTEL_ENABLED=true and OTEL_EXPORTER_OTLP_ENDPOINT to start sending telemetry.\n\nFor manual spans in your services:\n  ctx, span := app.Tracer().Start(c.UserContext(), \"operation-name\")\n  defer span.End()\n\nIf devpanel is installed, show span events in the panel by keeping the provider\nand passing it the panel returned by setupDevPanel:\n  otelProvider := setupOtel(app, appLogger)\n  otelProvider.RegisterWithPanel(panel)\n\nSee: docs.keel-go.dev/addons/ss-keel-otel"
+            "message": "OpenTelemetry is ready. Set OTEL_ENABLED=true and OTEL_EXPORTER_OTLP_ENDPOINT to start sending telemetry.\n\nFor manual spans in your services:\n  ctx, span := app.Tracer().Start(c.UserContext(), \"operation-name\")\n  defer span.End()\n\nIf devpanel is installed, keel add registers the provider with it (otelProvider.RegisterWithPanel(panel)) so span events show up in the Addons tab.\n\nSee: docs.keel-go.dev/addons/ss-keel-otel"
         }
     ]
 }
