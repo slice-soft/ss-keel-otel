@@ -5,8 +5,8 @@ import (
 	"time"
 
 	"github.com/slice-soft/ss-keel-core/contracts"
-	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/codes"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 )
 
 // PanelID implements contracts.Debuggable.
