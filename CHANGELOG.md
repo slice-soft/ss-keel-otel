@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/slice-soft/ss-keel-otel/compare/v1.1.2...v1.2.0) (2026-11-28)
+
+
+### Features
+
+* stream span events to DevPanel ([#10](https://github.com/slice-soft/ss-keel-otel/issues/10)) ([1d0a2ad](https://github.com/slice-soft/ss-keel-otel/commit/1d0a2ad03c0c22a84467e5a21f3f4f091a978535))
+
 ## [1.1.2](https://github.com/slice-soft/ss-keel-otel/compare/v1.1.1...v1.1.2) (2026-05-08)
 
 
