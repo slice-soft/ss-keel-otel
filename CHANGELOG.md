@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/slice-soft/ss-keel-otel/compare/v1.2.0...v1.3.0) (2026-11-28)
+
+
+### Features
+
+* HTTP server metrics and spans that follow the semantic conventions ([#12](https://github.com/slice-soft/ss-keel-otel/issues/12)) ([dca11ab](https://github.com/slice-soft/ss-keel-otel/commit/dca11abc6d528c683105680829bc28a8b7d3a48f))
+
 ## [1.2.0](https://github.com/slice-soft/ss-keel-otel/compare/v1.1.2...v1.2.0) (2026-11-28)
 
 
