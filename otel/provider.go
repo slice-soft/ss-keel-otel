@@ -48,10 +48,8 @@ var (
 func New(cfg Config) (*Provider, error) {
 	cfg.withDefaults()
 
-	events := make(chan contracts.PanelEvent, 512)
-
 	if !cfg.Enabled {
-		return &Provider{config: cfg, events: events}, nil
+		return &Provider{config: cfg, events: make(chan contracts.PanelEvent, 512)}, nil
 	}
 
 	ctx := context.Background()
@@ -61,8 +59,7 @@ func New(cfg Config) (*Provider, error) {
 		return nil, fmt.Errorf("ss-keel-otel: build resource: %w", err)
 	}
 
-	sampler, err := buildSampler(cfg.SamplerType, cfg.SamplerArg)
-	if err != nil {
+	if _, err := buildSampler(cfg.SamplerType, cfg.SamplerArg); err != nil {
 		return nil, fmt.Errorf("ss-keel-otel: build sampler: %w", err)
 	}
 
@@ -77,21 +74,16 @@ func New(cfg Config) (*Provider, error) {
 		return nil, fmt.Errorf("ss-keel-otel: metric exporter: %w", err)
 	}
 
-	tracerProvider := sdktrace.NewTracerProvider(
+	p := newEnabledProvider(cfg, res,
 		sdktrace.WithBatcher(traceExporter),
-		sdktrace.WithSpanProcessor(newSpanEventProcessor(events, "otel")),
-		sdktrace.WithResource(res),
-		sdktrace.WithSampler(sampler),
+		sdkmetric.NewPeriodicReader(metricExporter),
 	)
 
-	meterProvider := sdkmetric.NewMeterProvider(
-		sdkmetric.WithReader(sdkmetric.NewPeriodicReader(metricExporter)),
-		sdkmetric.WithResource(res),
-	)
-
-	// Set as global providers so OTel instrumentation libraries work out of the box.
-	otel.SetTracerProvider(tracerProvider)
-	otel.SetMeterProvider(meterProvider)
+	// Set as global providers so OTel instrumentation libraries (GORM, HTTP
+	// clients, ...) work out of the box. Tracers obtained from the global
+	// provider before this point are upgraded automatically.
+	otel.SetTracerProvider(p.tracerProvider)
+	otel.SetMeterProvider(p.meterProvider)
 	otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator(
 		propagation.TraceContext{},
 		propagation.Baggage{},
@@ -102,13 +94,40 @@ func New(cfg Config) (*Provider, error) {
 			cfg.ServiceName, cfg.ServiceVersion, cfg.Environment, cfg.ExporterProtocol, cfg.SamplerType)
 	}
 
+	return p, nil
+}
+
+// newEnabledProvider assembles an enabled Provider from already-built parts.
+// New passes OTLP exporters; tests pass in-memory ones.
+func newEnabledProvider(cfg Config, res *resource.Resource, spans sdktrace.TracerProviderOption, reader sdkmetric.Reader) *Provider {
+	cfg.withDefaults()
+	if res == nil {
+		res = resource.Default()
+	}
+	sampler, err := buildSampler(cfg.SamplerType, cfg.SamplerArg)
+	if err != nil {
+		sampler = sdktrace.ParentBased(sdktrace.AlwaysSample())
+	}
+
+	events := make(chan contracts.PanelEvent, 512)
+	tracerProvider := sdktrace.NewTracerProvider(
+		spans,
+		sdktrace.WithSpanProcessor(newSpanEventProcessor(events, "otel")),
+		sdktrace.WithResource(res),
+		sdktrace.WithSampler(sampler),
+	)
+	meterProvider := sdkmetric.NewMeterProvider(
+		sdkmetric.WithReader(reader),
+		sdkmetric.WithResource(res),
+	)
+
 	return &Provider{
 		tracer:         tracerProvider.Tracer(cfg.ServiceName),
 		tracerProvider: tracerProvider,
 		meterProvider:  meterProvider,
 		config:         cfg,
 		events:         events,
-	}, nil
+	}
 }
 
 // Shutdown flushes and stops all telemetry pipelines.
@@ -151,6 +170,7 @@ func buildResource(ctx context.Context, cfg Config) (*resource.Resource, error) 
 			semconv.ServiceVersion(cfg.ServiceVersion),
 			attribute.String("deployment.environment", cfg.Environment),
 		),
+		resource.WithTelemetrySDK(),
 		resource.WithProcess(),
 		resource.WithHost(),
 	)

@@ -32,6 +32,11 @@ func (ep *spanEventProcessor) OnStart(_ context.Context, _ sdktrace.ReadWriteSpa
 
 func (ep *spanEventProcessor) OnEnd(s sdktrace.ReadOnlySpan) {
 	level := "info"
+	for _, attr := range s.Attributes() {
+		if attr.Key == "http.response.status_code" && attr.Value.AsInt64() >= 400 {
+			level = "warn"
+		}
+	}
 	if s.Status().Code == codes.Error {
 		level = "error"
 	}
