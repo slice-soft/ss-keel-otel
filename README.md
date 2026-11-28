@@ -35,6 +35,39 @@ The Keel CLI will:
 
 ---
 
+## 📡 What the middleware records
+
+Every request handled by a route registered after the middleware gets a
+server span named `METHOD /route/template` (just `METHOD` when no route
+matched, so random 404 paths do not create one span name each). Following the
+[HTTP semantic conventions](https://opentelemetry.io/docs/specs/semconv/http/http-spans/):
+
+| Attribute | Example |
+|---|---|
+| `http.request.method` | `GET` |
+| `http.route` | `/users/:id` (absent when no route matched) |
+| `url.path` / `url.scheme` | `/users/123` / `https` |
+| `server.address` / `server.port` | `api.myapp.com` / `443` |
+| `client.address` | `203.0.113.1` |
+| `user_agent.original` | `curl/8.5.0` |
+| `http.response.status_code` | `200` |
+
+Only 5xx responses and panics mark the span as `Error`; 4xx responses are
+client errors and leave the status unset. A panic is recorded on the span
+and re-raised for your recover middleware.
+
+Metrics, exported through the same OTLP endpoint:
+
+| Metric | Type | Attributes |
+|---|---|---|
+| `http.server.request.duration` (s) | histogram | method, route, status code, scheme, `error.type` on 5xx |
+| `http.server.active_requests` | up-down counter | method, scheme |
+
+`/health` and the DevPanel routes are registered before the middleware in a
+generated project, so they are not traced.
+
+---
+
 ## ⚙️ Configuration
 
 Configuration is loaded through Keel's typed config system (`application.properties` + env vars):

@@ -6,11 +6,12 @@ import "github.com/slice-soft/ss-keel-core/contracts"
 func (p *Provider) ID() string { return "otel" }
 
 // RegisterWithPanel registers this provider with a devpanel PanelRegistry
-// so span events appear in the Addons tab. Call after setupOtel returns:
+// so span events appear in the Addons tab. In cmd/main.go, pass the panel
+// returned by setupDevPanel:
 //
-//	if panel, ok := app.GetAddon("devpanel").(contracts.PanelRegistry); ok {
-//	    otelProvider.RegisterWithPanel(panel)
-//	}
+//	panel := setupDevPanel(app)
+//	otelProvider := setupOtel(app, appLogger)
+//	otelProvider.RegisterWithPanel(panel)
 func (p *Provider) RegisterWithPanel(r contracts.PanelRegistry) {
 	r.RegisterAddon(p)
 }
