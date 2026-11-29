@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.4.0](https://github.com/slice-soft/ss-keel-otel/compare/v1.3.0...v1.4.0) (2026-11-29)
+
+
+### Features
+
+* default the service name to app.name ([#15](https://github.com/slice-soft/ss-keel-otel/issues/15)) ([31e6e04](https://github.com/slice-soft/ss-keel-otel/commit/31e6e0491a41dbcf39fbc2a81e59fbd965365004))
+
+
+### Bug Fixes
+
+* default the service name to app.name ([31e6e04](https://github.com/slice-soft/ss-keel-otel/commit/31e6e0491a41dbcf39fbc2a81e59fbd965365004))
+
 ## [1.3.0](https://github.com/slice-soft/ss-keel-otel/compare/v1.2.0...v1.3.0) (2026-11-28)
 
 
