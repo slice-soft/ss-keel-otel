@@ -87,7 +87,7 @@ provider, err := ssotel.New(ssotel.Config{
 | Field | Default | Description |
 |---|---|---|
 | `Enabled` | `false` | Master switch — must be `true` to activate |
-| `ServiceName` | `keel-app` | Logical service name shown in dashboards |
+| `ServiceName` | `app.name`, else `keel-app` | Logical service name shown in dashboards |
 | `ServiceVersion` | `0.0.0` | Reported as a resource attribute |
 | `Environment` | `development` | Deployment environment |
 | `ExporterProtocol` | `http/protobuf` | `http/protobuf` or `grpc` |
@@ -103,7 +103,7 @@ The OTLP exporters read standard OTel env vars directly — no extra config need
 | Variable | Default | Description |
 |---|---|---|
 | `OTEL_ENABLED` | `false` | Enable telemetry |
-| `OTEL_SERVICE_NAME` | `keel-app` | Service name |
+| `OTEL_SERVICE_NAME` | `app.name` | Service name (empty uses `app.name`) |
 | `OTEL_SERVICE_VERSION` | `0.0.0` | Service version |
 | `OTEL_ENVIRONMENT` | `development` | Deployment environment |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | `http://localhost:4318` | Collector endpoint |

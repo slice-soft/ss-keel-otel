@@ -21,8 +21,11 @@ const (
 type Config struct {
 	// Enabled controls whether telemetry is active. Defaults to false.
 	Enabled bool `keel:"otel.enabled"`
-	// ServiceName is the logical name of the service.
-	ServiceName string `keel:"otel.service-name,required"`
+	// ServiceName is the logical name of the service. Defaults to AppName.
+	ServiceName string `keel:"otel.service-name"`
+	// AppName is app.name, the fallback for ServiceName, so a project reports
+	// its own name without configuring OTEL_SERVICE_NAME.
+	AppName string `keel:"app.name"`
 	// ServiceVersion is the version of the service (e.g. "1.2.3").
 	ServiceVersion string `keel:"otel.service-version"`
 	// Environment is the deployment environment (e.g. "production", "staging").
@@ -42,6 +45,9 @@ type Config struct {
 }
 
 func (c *Config) withDefaults() {
+	if c.ServiceName == "" {
+		c.ServiceName = c.AppName
+	}
 	if c.ServiceName == "" {
 		c.ServiceName = "keel-app"
 	}
