@@ -35,8 +35,8 @@ func (p *Provider) Manifest() contracts.AddonManifest {
 			{
 				Key:         "OTEL_SERVICE_NAME",
 				ConfigKey:   "otel.service-name",
-				Description: "Logical service name reported in all telemetry signals",
-				Required:    true,
+				Description: "Logical service name reported in all telemetry signals (defaults to app.name)",
+				Required:    false,
 				Source:      "otel",
 			},
 			{

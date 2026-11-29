@@ -73,3 +73,16 @@ func TestConfig_IsGRPC(t *testing.T) {
 		}
 	}
 }
+
+func TestConfigDefaults_ServiceNameFallsBackToAppName(t *testing.T) {
+	cfg := Config{AppName: "minga-api"}
+	cfg.withDefaults()
+	if cfg.ServiceName != "minga-api" {
+		t.Fatalf("ServiceName = %q, want minga-api", cfg.ServiceName)
+	}
+	cfg = Config{AppName: "minga-api", ServiceName: "census"}
+	cfg.withDefaults()
+	if cfg.ServiceName != "census" {
+		t.Fatalf("explicit ServiceName overridden: %q", cfg.ServiceName)
+	}
+}

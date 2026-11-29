@@ -23,8 +23,8 @@
         {
             "type": "property",
             "key": "otel.service-name",
-            "example": "${OTEL_SERVICE_NAME:my-app}",
-            "description": "Logical service name reported in all telemetry signals."
+            "example": "${OTEL_SERVICE_NAME:}",
+            "description": "Logical service name reported in all telemetry signals. Empty uses app.name."
         },
         {
             "type": "property",
@@ -73,10 +73,10 @@
         {
             "type": "env",
             "key": "OTEL_SERVICE_NAME",
-            "example": "my-app",
-            "description": "Logical service name. Appears in traces, metrics, and dashboards.",
+            "example": "",
+            "description": "Logical service name. Appears in traces, metrics, and dashboards. Leave empty to use app.name.",
             "secret": false,
-            "required": true
+            "required": false
         },
         {
             "type": "env",
