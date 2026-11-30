@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/gofiber/fiber/v2"
@@ -323,5 +324,34 @@ func TestMiddleware_PlainErrorIsStatus500(t *testing.T) {
 	h.do(t, "GET", "/boom")
 	if got := attrMap(h.onlySpan(t).Attributes)["http.response.status_code"].AsInt64(); got != 500 {
 		t.Errorf("http.response.status_code = %d, want 500", got)
+	}
+}
+
+// With Fiber's zero-copy mode and a proxy header, c.IP() points into the
+// request buffer. Spans are exported after the request, so the attribute must
+// be a copy, or it shows the next request's bytes.
+func TestMiddleware_ClientAddressSurvivesBufferReuse(t *testing.T) {
+	spans := tracetest.NewInMemoryExporter()
+	p := newEnabledProvider(Config{Enabled: true, ServiceName: "test-svc"}, nil, sdktrace.WithSyncer(spans), sdkmetric.NewManualReader())
+	t.Cleanup(func() { _ = p.Shutdown(context.Background()) })
+	app := fiber.New(fiber.Config{ProxyHeader: "X-Forwarded-For"})
+	app.Use(p.Middleware())
+	app.Get("/*", func(c *fiber.Ctx) error { return c.SendString("ok") })
+
+	sent := []string{"198.51.100.20", "203.0.113.9", "192.0.2.77", "198.51.100.3", "203.0.113.250"}
+	for i, ip := range sent {
+		req := httptest.NewRequest("GET", "/"+strings.Repeat("p", i*3), nil)
+		req.Header.Set("X-Filler", strings.Repeat("f", 5-i))
+		req.Header.Set("X-Forwarded-For", ip)
+		if _, err := app.Test(req, -1); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for i, span := range spans.GetSpans() {
+		for _, a := range span.Attributes {
+			if a.Key == "client.address" && a.Value.AsString() != sent[i] {
+				t.Errorf("span %d: client.address = %q, want %q", i, a.Value.AsString(), sent[i])
+			}
+		}
 	}
 }
