@@ -68,7 +68,7 @@ func (p *Provider) Middleware() fiber.Handler {
 			semconv.HTTPRequestMethodKey.String(method),
 			semconv.URLPath(strings.Clone(c.Path())),
 			semconv.URLScheme(scheme),
-			semconv.ClientAddress(c.IP()),
+			semconv.ClientAddress(strings.Clone(c.IP())),
 		}
 		host, port := splitHostPort(strings.Clone(c.Hostname()), scheme)
 		if host != "" {
