@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/slice-soft/ss-keel-otel/compare/v1.5.0...v1.6.0) (2026-11-30)
+
+
+### Features
+
+* trace routes other addons register; skip DevPanel requests ([#21](https://github.com/slice-soft/ss-keel-otel/issues/21)) ([89bf47d](https://github.com/slice-soft/ss-keel-otel/commit/89bf47d3129ee0511420830ac0b1cf6bccc5dd99))
+
 ## [1.5.0](https://github.com/slice-soft/ss-keel-otel/compare/v1.4.1...v1.5.0) (2026-11-30)
 
 
