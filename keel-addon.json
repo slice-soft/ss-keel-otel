@@ -135,6 +135,7 @@
         {
             "type": "main_code",
             "anchor": "before_modules",
+            "after_app": true,
             "guard": "setupOtel(",
             "code": "otelProvider := setupOtel(app, appLogger)\n_ = otelProvider"
         },
