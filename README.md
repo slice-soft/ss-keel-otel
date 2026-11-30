@@ -29,7 +29,8 @@ keel add otel
 
 The Keel CLI will:
 1. Add `github.com/slice-soft/ss-keel-otel` as a dependency.
-2. Create `cmd/setup_otel.go` and inject initialization code into `cmd/main.go`.
+2. Create `cmd/setup_otel.go` and inject initialization code into `cmd/main.go`,
+   right after `app := core.New(...)` (keel CLI v1.28.0 or later).
 3. Register the Fiber HTTP middleware and OTel shutdown hook automatically.
 4. Add all required environment variable examples to `.env` and `.env.example`.
 
@@ -122,6 +123,23 @@ The addon automatically registers a Fiber middleware that creates a server span 
 // Registered automatically by setupOtel()
 app.Fiber().Use(provider.Middleware())
 ```
+
+Fiber runs a middleware only for routes registered **after** it. Call
+`setupOtel` right after `core.New`, before any setup that registers routes:
+`setupOAuth` registers the login and callback routes, and placed below it they
+get no server span and their calls to the provider appear as orphan traces.
+
+```go
+app := core.New(appConfig)
+
+otelProvider := setupOtel(app, appLogger) // first
+panel := setupDevPanel(app)
+// ... setupOAuth, setupMongo, modules
+```
+
+Requests under `panel.path` (DevPanel, `/keel/panel` by default) are not
+traced: the panel polls itself and would bury the application's traces.
+`/health` is registered by `core.New` and is not traced either.
 
 Each request span includes: HTTP method, URL path, route pattern, status code, client IP, and error recording.
 Incoming trace context is extracted from `traceparent` / `baggage` headers (W3C TraceContext).

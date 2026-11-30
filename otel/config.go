@@ -40,6 +40,11 @@ type Config struct {
 	// SamplerArg is the sampler argument (e.g. "0.1" for 10% ratio sampling).
 	// Maps to OTEL_TRACES_SAMPLER_ARG.
 	SamplerArg string `keel:"otel.traces-sampler-arg"`
+	// PanelPath is DevPanel's route prefix (panel.path), read from the same
+	// properties. Requests under it are not traced: the panel polls itself
+	// every few seconds and would bury the application's traces. Empty when
+	// DevPanel is not installed.
+	PanelPath string `keel:"panel.path"`
 
 	Logger contracts.Logger
 }

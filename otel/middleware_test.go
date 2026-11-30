@@ -355,3 +355,29 @@ func TestMiddleware_ClientAddressSurvivesBufferReuse(t *testing.T) {
 		}
 	}
 }
+
+func TestMiddleware_SkipsDevPanelRoutes(t *testing.T) {
+	spans := tracetest.NewInMemoryExporter()
+	p := newEnabledProvider(Config{Enabled: true, ServiceName: "test-svc", PanelPath: "/keel/panel/"}, nil, sdktrace.WithSyncer(spans), sdkmetric.NewManualReader())
+	t.Cleanup(func() { _ = p.Shutdown(context.Background()) })
+	app := fiber.New()
+	app.Use(p.Middleware())
+	app.Get("/*", func(c *fiber.Ctx) error { return c.SendString("ok") })
+
+	for _, target := range []string{"/keel/panel", "/keel/panel/addons/otel", "/keel/panelist", "/users"} {
+		if _, err := app.Test(httptest.NewRequest("GET", target, nil), -1); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var traced []string
+	for _, s := range spans.GetSpans() {
+		for _, a := range s.Attributes {
+			if a.Key == "url.path" {
+				traced = append(traced, a.Value.AsString())
+			}
+		}
+	}
+	if strings.Join(traced, ",") != "/keel/panelist,/users" {
+		t.Fatalf("traced %v, want only /keel/panelist and /users", traced)
+	}
+}

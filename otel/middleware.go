@@ -31,8 +31,10 @@ var durationBuckets = []float64{0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5,
 // (W3C TraceContext + Baggage) and stores the span in the Fiber user context
 // so handlers can start child spans from c.UserContext().
 //
-// Only routes registered after this middleware are traced. In a generated
-// project that excludes /health and the DevPanel routes.
+// Only routes registered after this middleware are traced, so setupOtel runs
+// right after core.New, ahead of addons that register routes (OAuth login).
+// /health is registered by core.New itself and is never traced; requests
+// under Config.PanelPath (DevPanel) are skipped.
 //
 // Usage:
 //
@@ -56,7 +58,12 @@ func (p *Provider) Middleware() fiber.Handler {
 		metric.WithDescription("Number of active HTTP server requests."),
 	)
 
+	panelPath := strings.TrimRight(strings.TrimSpace(p.config.PanelPath), "/")
+
 	return func(c *fiber.Ctx) (err error) {
+		if panelPath != "" && underPrefix(c.Path(), panelPath) {
+			return c.Next()
+		}
 		start := time.Now()
 		self := c.Route()
 		method := strings.Clone(c.Method())
@@ -219,3 +226,9 @@ func (f fiberCarrier) Keys() []string {
 }
 
 var _ propagation.TextMapCarrier = fiberCarrier{}
+
+// underPrefix reports whether path is prefix or below it ("/keel/panel",
+// "/keel/panel/addons"), but not a sibling such as "/keel/panelist".
+func underPrefix(path, prefix string) bool {
+	return path == prefix || strings.HasPrefix(path, prefix+"/")
+}
