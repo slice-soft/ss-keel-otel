@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1](https://github.com/slice-soft/ss-keel-otel/compare/v1.4.0...v1.4.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* copy the client address before the span outlives the request ([#17](https://github.com/slice-soft/ss-keel-otel/issues/17)) ([4a4b153](https://github.com/slice-soft/ss-keel-otel/commit/4a4b1531990d7fa18f8ab5bc00e80dba8bb3f62d))
+
 ## [1.4.0](https://github.com/slice-soft/ss-keel-otel/compare/v1.3.0...v1.4.0) (2026-11-29)
 
 
