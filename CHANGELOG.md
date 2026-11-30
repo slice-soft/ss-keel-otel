@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/slice-soft/ss-keel-otel/compare/v1.4.1...v1.5.0) (2026-11-30)
+
+
+### Features
+
+* require Go 1.26 ([#19](https://github.com/slice-soft/ss-keel-otel/issues/19)) ([409eec8](https://github.com/slice-soft/ss-keel-otel/commit/409eec85ccb6e0d748b139c2b58b5aa74109086b))
+
 ## [1.4.1](https://github.com/slice-soft/ss-keel-otel/compare/v1.4.0...v1.4.1) (2026-11-30)
 
 
