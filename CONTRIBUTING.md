@@ -9,7 +9,7 @@ This document covers only what is specific to this repository.
 ## Getting Started
 
 > Requirements
-> - Go 1.25+
+> - Go 1.26+
 > - Git
 > - An OTLP-compatible collector (optional, only needed for integration testing with a real backend)
 
