@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.1](https://github.com/slice-soft/ss-keel-otel/compare/v1.6.0...v1.6.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** require ss-keel-core v0.17.0 ([#23](https://github.com/slice-soft/ss-keel-otel/issues/23)) ([24fb821](https://github.com/slice-soft/ss-keel-otel/commit/24fb8211da5f2b3c5396ce57bf0162d067b9bb38))
+
 ## [1.6.0](https://github.com/slice-soft/ss-keel-otel/compare/v1.5.0...v1.6.0) (2026-11-30)
 
 
