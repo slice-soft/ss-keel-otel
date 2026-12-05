@@ -45,8 +45,8 @@ github.com/mattn/go-runewidth v0.0.16/go.mod h1:Jdepj2loyihRzMpdS35Xk/zdY8IAYHsh
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
 github.com/rivo/uniseg v0.2.0 h1:S1pD9weZBuJdFmowNwbpi7BJ8TNftyUImj/0WQi72jY=
 github.com/rivo/uniseg v0.2.0/go.mod h1:J6wj4VEh+S6ZtnVlnTBMWIodfgj8LQOQFoIToxlJtxc=
-github.com/slice-soft/ss-keel-core v0.12.0 h1:2IWst6cupbH8axcHZeY+xIKclwilZtTYcP69ipX4YsY=
-github.com/slice-soft/ss-keel-core v0.12.0/go.mod h1:v9VPUAoEukLmvi5cnGZcqnJjKTG0I/mn4GDmT8wJ+UQ=
+github.com/slice-soft/ss-keel-core v0.17.0 h1:nUNvH8x40Xzk4zQGksYGH+l/JD/b4Fk8y7b87k/xtNY=
+github.com/slice-soft/ss-keel-core v0.17.0/go.mod h1:LpQtpOW+hXxxcf7eqeKK1R9yHcX9pQ7jFIhoZ3LF6LA=
 github.com/stretchr/objx v0.1.0/go.mod h1:HFkY916IF+rwdDfMAkV7OtwuqBVzrE8GR6GFx+wExME=
 github.com/stretchr/objx v0.4.0/go.mod h1:YvHI0jy2hoMjB+UWwv71VJQ9isScKT/TqJzVSSt89Yw=
 github.com/stretchr/objx v0.5.0/go.mod h1:Yh+to48EsGEfYuaHDzXPcE3xhTkx73EhmCGUpEOglKo=
